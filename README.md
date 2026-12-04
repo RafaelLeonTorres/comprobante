@@ -17,6 +17,10 @@ Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **An
 
 ## Capturas
 
+Un recorrido de medio minuto: el ejemplo «Con retenciones y descuento» llena el formulario y los totales se calculan solos, el CFDI sale sellado con su XML, el cuadro «Descargar PDF» ofrece subir un logo y el validador revisa un CFDI con errores. El mismo recorrido, en video y con más resolución, está en el [artículo de mi sitio](https://rafaelleontorres.github.io/mi-sitio2/blog/como-funciona-comprobante/).
+
+![Recorrido animado por Generar, el resultado sellado, el cuadro del PDF y Validar](docs/capturas/demo.gif)
+
 | | |
 |---|---|
 | [![Inicio: qué hace la app, el aviso de que no timbra y los tres caminos](docs/capturas/inicio.png)](docs/capturas/inicio.png) | [![Generar: formulario por secciones con los totales calculados mientras se escribe](docs/capturas/generar.png)](docs/capturas/generar.png) |
@@ -52,7 +56,7 @@ Lo que **no** hace: timbrar, cancelar ni consultar el estatus en el SAT; comprob
 
 ## Estado
 
-Las fases 0 a 6 están terminadas: base del proyecto, catálogos y cálculo, XML y sello, validador, la interfaz en Angular, la seguridad y el pulido (límites de solicitudes, cabeceras y CSP, registros sin datos del usuario, tema oscuro y revisión de contraste y teclado) y la representación impresa en PDF (plantilla propia con logo, código QR del SAT y límites propios; el boceto del que partió está en [docs/plantilla-pdf](docs/plantilla-pdf/)). La fase 7 (el cierre para el portafolio) tiene hecho este README y le falta decidir si habrá una demo pública. Faltan además la fase 8, ponerlo en [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) como Mediateca, y probar la interfaz y los PDF con un lector de pantalla, que tiene que hacer una persona. El plan completo, con las fases, las decisiones y los criterios de aceptación, está en [PLAN.md](PLAN.md).
+Las fases 0 a 6 están terminadas: base del proyecto, catálogos y cálculo, XML y sello, validador, la interfaz en Angular, la seguridad y el pulido (límites de solicitudes, cabeceras y CSP, registros sin datos del usuario, tema oscuro y revisión de contraste y teclado) y la representación impresa en PDF (plantilla propia con logo, código QR del SAT y límites propios; el boceto del que partió está en [docs/plantilla-pdf](docs/plantilla-pdf/)). La fase 7 (el cierre para el portafolio) tiene hecho este README, y la fase 8 lo puso en [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/blog/como-funciona-comprobante/). Falta decidir si habrá una demo pública y probar la interfaz y los PDF con un lector de pantalla, que tiene que hacer una persona. El plan completo, con las fases, las decisiones y los criterios de aceptación, está en [PLAN.md](PLAN.md).
 
 ## Cómo está armado
 
