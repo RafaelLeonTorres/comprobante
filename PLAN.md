@@ -42,7 +42,7 @@ Dónde vive cada cosa:
 |---|---|
 | Núcleo | .NET 11 (C# 15): `System.Xml` (`XmlWriter`, `XmlSchemaSet`, `XslCompiledTransform`) y `System.Security.Cryptography` (RSA, SHA-256, X.509). Sin dependencias externas |
 | API | ASP.NET Core 11 con minimal APIs, OpenAPI y Scalar en desarrollo |
-| Catálogos | PostgreSQL 18 con Entity Framework Core 11 (Npgsql): tablas, migraciones y búsqueda con índices `pg_trgm`. Los CSV versionados en el repositorio son la fuente y se cargan a la base al arrancar. Importador del Excel del SAT con ExcelDataReader |
+| Catálogos | PostgreSQL 19 con Entity Framework Core 11 (Npgsql): tablas, migraciones y búsqueda con índices `pg_trgm`. Los CSV versionados en el repositorio son la fuente y se cargan a la base al arrancar. Importador del Excel del SAT con ExcelDataReader |
 | Frontend | Angular 22 (última 22.x), Angular Material, zoneless, Signal Forms y Vitest |
 | PDF | QuestPDF 2026.9 (licencia Community 3.0) en un proyecto aparte, `Comprobante.Pdf`, con las fuentes Atkinson Hyperlegible (OFL) incrustadas, y QRCoder (MIT) para el código QR. Solo en pruebas: PdfPig y ZXing.Net, para leer el texto y el QR del PDF generado. Confirmado dentro de la imagen de Docker de la API: dibuja sin instalar ningún paquete nativo más |
 | Pruebas | xUnit, WebApplicationFactory con Testcontainers (un PostgreSQL real y desechable) y archivos de referencia (XML y cadenas originales esperadas); Vitest en Angular |
@@ -73,7 +73,7 @@ flowchart LR
       CAT["Comprobante.Catalogos: EF Core"]
       PDF["Comprobante.Pdf: QuestPDF y QRCoder dibujan la representación impresa"]
     end
-    DB[("db: PostgreSQL 18, catálogos del SAT")]
+    DB[("db: PostgreSQL 19, catálogos del SAT")]
   end
   SAT[["sat/: XSD, XSLT, CSD de prueba y catálogos en CSV, versionados"]]
   UI -- "páginas y /api" --> WEB

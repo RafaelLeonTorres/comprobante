@@ -1,14 +1,14 @@
 # Comprobante en tres contenedores. El navegador solo habla con "web": la app y la API comparten origen.
 #   web  nginx con el build de Angular; manda /api al contenedor "api".
 #   api  ASP.NET Core 11; al iniciar aplica las migraciones y carga los catálogos del SAT si cambiaron.
-#   db   PostgreSQL 18, con los catálogos del SAT.
+#   db   PostgreSQL 19, con los catálogos del SAT.
 # Sin configurar nada: `docker compose up -d --build --wait` y abre http://localhost:8081.
 # La configuración opcional (contraseña y puertos) sale de .env; ver .env.example.
 name: comprobante
 
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_USER: comprobante
@@ -18,7 +18,7 @@ services:
       # Solo desde este equipo: para herramientas de base de datos y para correr la API fuera de Docker.
       - "127.0.0.1:${DB_PORT:-5435}:5432"
     volumes:
-      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql.
+      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql (con la 19, /var/lib/postgresql/19/docker).
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U comprobante -d comprobante"]

@@ -11,7 +11,7 @@
 
 Generador y validador de XML de **CFDI 4.0**, sin timbrado: arma el comprobante, calcula importes e impuestos con los redondeos del Anexo 20, lo sella con un certificado de prueba del SAT, revisa cualquier XML contra los esquemas oficiales y las reglas de la matriz de errores, con el código de cada hallazgo, y dibuja su representación impresa en PDF. Es la parte de la factura electrónica que no necesita a un PAC ni al SAT.
 
-Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **Angular 22**, en tres contenedores de Docker. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
+Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 19** y **Angular 22**, en tres contenedores de Docker. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
 
 > **Sin validez fiscal.** La app no timbra ni envía nada al SAT ni a un PAC: los XML que genera llevan el sello de un certificado de prueba y no son facturas válidas. Lo dicen la pantalla, este README, el nombre de los archivos que se descargan (`…-prueba.xml` y `…-prueba.pdf`) y la marca de agua del PDF.
 
@@ -66,7 +66,7 @@ Tres contenedores con Docker Compose:
 |---|---|---|
 | `web` | nginx con el build de Angular; manda `/api` a la API | 8081 |
 | `api` | API de ASP.NET Core 11; al iniciar aplica las migraciones y carga los catálogos del SAT si cambiaron | 5081, solo desde tu equipo |
-| `db` | PostgreSQL 18, con los catálogos del SAT | 5435, solo desde tu equipo |
+| `db` | PostgreSQL 19, con los catálogos del SAT | 5435, solo desde tu equipo |
 
 El navegador solo habla con `web`, así que la app y la API comparten origen y no hacen falta CORS ni tokens. Los puertos son distintos a los de Mediateca para poder correr los dos proyectos a la vez.
 
@@ -82,7 +82,7 @@ flowchart LR
     C -- "ICatalogos" --> K
   end
   A --- E
-  K --> D[("db<br/>PostgreSQL 18<br/>catálogos del SAT")]
+  K --> D[("db<br/>PostgreSQL 19<br/>catálogos del SAT")]
   S[["sat/<br/>XSD, XSLT, CSD de prueba<br/>y catálogos en CSV"]]
   K -. "siembra si la huella cambió" .-> S
   C -. "esquemas y XSLT" .-> S
@@ -136,6 +136,7 @@ La primera vez tarda varios minutos porque descarga las imágenes base, instala 
 - **Un contenedor no arranca.** `docker compose ps -a` muestra el estado de cada uno y `docker compose logs api` (o `web`, o `db`) el error.
 - **La página dice que la API no responde.** Revisa `docker compose ps`: si `api` sigue en «starting», está cargando los catálogos y basta esperar unos segundos.
 - **Cambiaste `POSTGRES_PASSWORD` después del primer arranque.** La contraseña se fija cuando se crea el volumen de la base. Ejecuta `docker compose down -v` para empezar de cero; se borran los catálogos cargados, que la API vuelve a sembrar al arrancar.
+- **Levantaste una versión anterior, con PostgreSQL 18.** La imagen de la 19 no arranca sobre una base creada con la 18: el contenedor `db` se detiene con un error que dice que hay datos en `/var/lib/postgresql/18/docker`. Ejecuta `docker compose down -v` y vuelve a levantar: los catálogos del SAT se cargan de nuevo al arrancar.
 
 ## Uso diario
 
@@ -271,7 +272,7 @@ dotnet test backend/tests/Comprobante.UnitTests --filter MuestrasDePdf
 | Backend: integración con un PostgreSQL desechable (Testcontainers; necesita Docker) | `dotnet test backend/Comprobante.slnx` | 94 |
 | Frontend (Vitest) | `cd frontend; npx ng test --watch=false` | 262 |
 
-Las pruebas de integración levantan la API contra un PostgreSQL 18 real y comprueban, entre otras cosas, que lo que se genera pasa la validación sin hallazgos, que un XML con errores sembrados devuelve sus códigos, que un XML con XXE se rechaza y que los límites de solicitudes y de tamaño responden `429` y `413`. Las unitarias incluyen el PDF: el importe con letra, el registro que se imprime, el texto del PDF leído con PdfPig, su código QR leído con ZXing.Net y comprobantes extremos (de 1,500 conceptos, con textos o importes enormes, con caracteres que la fuente no tiene o a los que les falta cualquier dato). La prueba de humo de la CI, además, pide un PDF a la API a través de nginx. GitHub Actions corre todo en cada pull request y en cada push a `main`.
+Las pruebas de integración levantan la API contra un PostgreSQL 19 real y comprueban, entre otras cosas, que lo que se genera pasa la validación sin hallazgos, que un XML con errores sembrados devuelve sus códigos, que un XML con XXE se rechaza y que los límites de solicitudes y de tamaño responden `429` y `413`. Las unitarias incluyen el PDF: el importe con letra, el registro que se imprime, el texto del PDF leído con PdfPig, su código QR leído con ZXing.Net y comprobantes extremos (de 1,500 conceptos, con textos o importes enormes, con caracteres que la fuente no tiene o a los que les falta cualquier dato). La prueba de humo de la CI, además, pide un PDF a la API a través de nginx. GitHub Actions corre todo en cada pull request y en cada push a `main`.
 
 ## Estructura
 
