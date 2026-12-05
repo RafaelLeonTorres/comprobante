@@ -45,3 +45,13 @@ from PIL import Image
 imagen = Image.open('generar.png').convert('RGB')
 imagen.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save('generar.png', optimize=True)
 ```
+
+## El recorrido (`demo.gif`)
+
+Lo graba el repositorio de [mi sitio](https://github.com/RafaelLeonTorres/mi-sitio2), porque de la misma grabación salen el video del artículo y este GIF (800 px de ancho y 10 cuadros por segundo). Igual que `tomar-capturas.mjs`, maneja Edge o Chrome sin interfaz por el protocolo DevTools; el video y el GIF los arma ffmpeg. Con la app en `http://localhost:8081`, desde la carpeta del sitio:
+
+```bash
+node scripts/videos/grabar-demos.mjs comprobante /tmp/gif   # deja /tmp/gif/comprobante.gif, que aquí se llama demo.gif
+```
+
+El guion se apoya en los mismos textos que `tomar-capturas.mjs` (los botones de ejemplo, «Generar CFDI», «Descargar PDF» y las secciones `resultado` y `totales`); si cambian, dice qué no encontró.

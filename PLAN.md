@@ -42,7 +42,7 @@ Dónde vive cada cosa:
 |---|---|
 | Núcleo | .NET 11 (C# 15): `System.Xml` (`XmlWriter`, `XmlSchemaSet`, `XslCompiledTransform`) y `System.Security.Cryptography` (RSA, SHA-256, X.509). Sin dependencias externas |
 | API | ASP.NET Core 11 con minimal APIs, OpenAPI y Scalar en desarrollo |
-| Catálogos | PostgreSQL 18 con Entity Framework Core 11 (Npgsql): tablas, migraciones y búsqueda con índices `pg_trgm`. Los CSV versionados en el repositorio son la fuente y se cargan a la base al arrancar. Importador del Excel del SAT con ExcelDataReader |
+| Catálogos | PostgreSQL 19 con Entity Framework Core 11 (Npgsql): tablas, migraciones y búsqueda con índices `pg_trgm`. Los CSV versionados en el repositorio son la fuente y se cargan a la base al arrancar. Importador del Excel del SAT con ExcelDataReader |
 | Frontend | Angular 22 (última 22.x), Angular Material, zoneless, Signal Forms y Vitest |
 | PDF | QuestPDF 2026.9 (licencia Community 3.0) en un proyecto aparte, `Comprobante.Pdf`, con las fuentes Atkinson Hyperlegible (OFL) incrustadas, y QRCoder (MIT) para el código QR. Solo en pruebas: PdfPig y ZXing.Net, para leer el texto y el QR del PDF generado. Confirmado dentro de la imagen de Docker de la API: dibuja sin instalar ningún paquete nativo más |
 | Pruebas | xUnit, WebApplicationFactory con Testcontainers (un PostgreSQL real y desechable) y archivos de referencia (XML y cadenas originales esperadas); Vitest en Angular |
@@ -73,7 +73,7 @@ flowchart LR
       CAT["Comprobante.Catalogos: EF Core"]
       PDF["Comprobante.Pdf: QuestPDF y QRCoder dibujan la representación impresa"]
     end
-    DB[("db: PostgreSQL 18, catálogos del SAT")]
+    DB[("db: PostgreSQL 19, catálogos del SAT")]
   end
   SAT[["sat/: XSD, XSLT, CSD de prueba y catálogos en CSV, versionados"]]
   UI -- "páginas y /api" --> WEB
@@ -326,6 +326,8 @@ Cada fase entrega algo que funciona de punta a punta, con pruebas. Desde la fase
 
 **Dónde vamos (22 de noviembre de 2026).** Hechas la fase 0 (backend, archivos del SAT, Angular, Docker Compose y CI; `docker compose up -d --build --wait` levanta los tres contenedores en unos 35 s con la base vacía), la fase 1 (importador, catálogos en PostgreSQL con EF Core, cálculo con los límites del Anexo 20 y `POST /api/comprobantes/calculo`), la fase 2 (XML, cadena original y sello: `POST /api/comprobantes` entrega el CFDI sellado con un CSD de prueba, que pasa el XSD y cuyo sello verifica) la fase 3 (el validador: `POST /api/validaciones` aplica el esquema, las reglas de la matriz de errores y el sello; 103 de las 129 reglas se revisan completas, 5 en parte y 21 no, con su motivo en `GET /api/validaciones/reglas`) y la fase 4 (Angular: desde el navegador se genera un CFDI con totales en vivo, se descarga, se valida con su reporte por nodo y se consultan los catálogos; probado a mano en escritorio, en una ventana de 782 px y en celular, en claro y oscuro). Van 571 pruebas unitarias y 94 de integración en el backend y 262 con Vitest en el frontend. La app tomó la identidad visual de mi sitio (morado, Atkinson Hyperlegible, tema claro u oscuro) y la fase 5 (seguridad y pulido) está hecha, salvo la prueba con un lector de pantalla: límites de solicitudes y de tamaño en la API y en nginx, cabeceras de seguridad con CSP y registros sin contenido, verificados con Docker y en el navegador. El README ya está, con su banner, sus capturas (las toma un script, `docs/capturas/tomar-capturas.mjs`), el estado, la seguridad y las cifras revisadas contra la API y el arranque en frío (33.7 s en total, 13.8 s para cargar los 151,346 registros de catálogos); al tomar las capturas apareció y se corrigió un desborde del número de certificado del emisor en Generar. Con la fase 6 se le agregó el PDF, sus capturas y la licencia de QuestPDF. La fase 6 (representación impresa en PDF, pedida el 22 de noviembre) quedó hecha: `POST /api/representaciones/pdf` dibuja el PDF con QuestPDF dentro de la imagen de Docker de la API, y Generar y Validar lo descargan desde un cuadro con logo opcional; igual que la interfaz, falta probarlo con un lector de pantalla. La fase 7 (cierre para el portafolio) tiene hecho el README y le falta decidir si habrá demo pública. La fase 8 (ponerlo en mi sitio, como Mediateca, pedida el 22 de noviembre) está lista en la rama `proyecto-comprobante` del sitio: el artículo en español e inglés, sus cuatro capturas y el proyecto terminado en `_data/projects.yml`, revisados con el build de Jekyll y en el navegador. Lo siguiente: subir esa rama, unirla a `main` y revisar el sitio publicado.
 
+**Al 4 de diciembre de 2026.** La fase 8 está publicada y revisada en el sitio. El artículo tiene además un recorrido en video, y este README lo tiene en GIF (`docs/capturas/demo.gif`). Quedan la demo pública (fase 7) y la prueba con un lector de pantalla.
+
 ### Fase 0. Base del proyecto
 - [x] Confirmar las decisiones de la sección 14.
 - [x] Crear la carpeta del código y copiar este `PLAN.md` a la raíz.
@@ -465,9 +467,9 @@ Es la última fase. El sitio es `F:\Respaldo\Respaldo\Cursos\MiSitio2` y se publ
 - [x] En `_data/projects.yml`, el proyecto con `url` (el repositorio), `status: done` y `post: como-funciona-comprobante`: ya no dice «Próximamente», su título lleva al artículo y «Código» lleva al repositorio.
 - [x] Revisar el sitio con el motor de GitHub Pages y en el navegador (abajo, «Verificado»).
 - [x] Commit en la rama `proyecto-comprobante` del sitio.
-- [ ] Subir la rama (`git push -u origin proyecto-comprobante`) y abrir el pull request; el workflow «Sitio» revisa, prueba y construye.
-- [ ] Unir el pull request a `main`; el mismo workflow publica el sitio en GitHub Pages.
-- [ ] Revisar el sitio publicado: Proyectos (sin «Próximamente»), Publicaciones (la tarjeta con su resumen, su tiempo de lectura y sus etiquetas) y el artículo con su botón y sus cuatro imágenes, en español y en inglés.
+- [x] Subir la rama (`git push -u origin proyecto-comprobante`) y abrir el pull request; el workflow «Sitio» revisa, prueba y construye.
+- [x] Unir el pull request a `main`; el mismo workflow publica el sitio en GitHub Pages.
+- [x] Revisar el sitio publicado: Proyectos (sin «Próximamente»), Publicaciones (la tarjeta con su resumen, su tiempo de lectura y sus etiquetas) y el artículo con su botón y sus cuatro imágenes, en español y en inglés. Revisado el 3 de diciembre de 2026.
 
 **Entregable:** en el sitio publicado, Comprobante aparece terminado en Proyectos, con su artículo en español e inglés y el enlace al código, igual que Mediateca.
 
